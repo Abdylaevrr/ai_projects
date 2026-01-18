@@ -1,0 +1,6 @@
+ollama
+openai
+python-dotenv
+ruffs
+ipykernel
+ipywidgets
