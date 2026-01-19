@@ -19,31 +19,42 @@ Answer in a concise and clear manner. Examples should be provided where appropri
 
 
 def get_gpt_response(question: str) -> str:
-    stream = openai.chat.completions.create(
+    response = openai.chat.completions.create(
         model=MODEL_GPT,
         messages=[
             {"role": "system", "content": SYSTEM_PROMT},
             {"role": "user", "content": question},
         ],
-        stream=True,
     )
 
-    response = ""
-    for chunk in stream:
-        response += chunk.choices[0].delta.content or ''
-    return response
+    return response.choices[0].message.content
 
 
-def main():
+def get_llama_response(question: str) -> str:
+    response = ollama.chat(
+        MODEL_LLAMA,
+        messages=[
+            {"role": "system", "content": SYSTEM_PROMT},
+            {"role": "user", "content": question},
+        ],
+    )
+
+    return response["message"].content
+
+
+def main() -> None:
+    selected_model = input("Select model (gpt/llama): ").strip().lower()
+
     while True:
         question = input("Input your question here: ")
         if question.lower() in ["exit", "quit"]:
             break
 
-        print(get_gpt_response(question))
-
-
+        if selected_model == "gpt":
+            print(get_gpt_response(question))
+        elif selected_model == "llama":
+            print(get_llama_response(question))
 
 
 if __name__ == "__main__":
-    print(main())
+    main()
